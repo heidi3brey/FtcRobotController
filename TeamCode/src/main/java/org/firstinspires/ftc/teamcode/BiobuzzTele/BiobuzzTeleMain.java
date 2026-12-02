@@ -44,6 +44,7 @@ public class BiobuzzTeleMain extends OpMode{
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -950;
     private ElapsedTime timer = new ElapsedTime();
+    public Servo topShootMover;
 
     private boolean launchCommandLast;
     @Override
@@ -52,7 +53,7 @@ public class BiobuzzTeleMain extends OpMode{
         // creates new field with robot at (0,0,0) by default
         follower = Constants.create(hardwareMap);
         //change to last location from auto
-        follower.setPose(AutoState.lastPose);
+      // TO DO  follower.setPose(AutoState.lastPose);
 
         //get alliance from auto
         alliance = AutoState.alliance;
@@ -109,7 +110,12 @@ public class BiobuzzTeleMain extends OpMode{
             blocker = hardwareMap.get(Servo.class,"blocker");
 
         } catch (Exception e){
-            telemetry.addLine("Blocker No Work");
+            telemetry.addLine("blocker No Work");
+        }
+        try {
+            topShootMover = hardwareMap.get(Servo.class,"topShootMover");
+        } catch (Exception e){
+            telemetry.addLine("topShootMover no Work");
         }
         try {
             bangBang.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -304,10 +310,12 @@ public class BiobuzzTeleMain extends OpMode{
 //                blocker.setPosition(.75);
 //            }
             if (bangBang.getVelocity()>=(defaultShootVelocity - 30) && gamepad2.dpad_up){
-                blocker.setPosition(.25);
-
+                blocker.setPosition(.0);
+            } else {
+                blocker.setPosition(.6);
             }
-            
+            telemetry.addData("topShootMover", topShootMover.getPosition());
+
 
             telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
             telemetry.addLine("------Shot Blocker------------");
