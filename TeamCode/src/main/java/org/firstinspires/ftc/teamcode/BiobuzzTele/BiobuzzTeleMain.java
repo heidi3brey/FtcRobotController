@@ -39,7 +39,11 @@ public class BiobuzzTeleMain extends OpMode{
     public DcMotorEx spinner;
     public DcMotorEx pickup;
     public CRServo flipperUpper;
-    public Servo blocker;
+    public Servo blockerWheelLeft;
+    public Servo blockerWheelRight;
+    public Servo outSideInTakeLeft;
+    public Servo getOutSideInTakeRight;
+    public Servo launchAdjuster;
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -950;
@@ -68,13 +72,9 @@ public class BiobuzzTeleMain extends OpMode{
 
         telemetry.addData("Alliance", alliance);
 
-        telemetry.addData(
-                "Stored X",
-                AutoState.pos[0]);
+        //telemetry.addData("Stored X",AutoState.pos[0]);
 
-        telemetry.addData(
-                "Stored Y",
-                AutoState.pos[1]);
+        //telemetry.addData("Stored Y",AutoState.pos[1]);
 
         telemetry.addData(
                 "Stored Heading",
@@ -107,10 +107,14 @@ public class BiobuzzTeleMain extends OpMode{
             telemetry.addLine("FlipperUpper No Work");
         }
         try {
-            blocker = hardwareMap.get(Servo.class,"blocker");
+            blockerWheelLeft = hardwareMap.get(Servo.class,"blockLeft");
+            blockerWheelRight = hardwareMap.get(Servo.class,"blockRight");
+            outSideInTakeLeft = hardwareMap.get(Servo.class,"outSideLeft");
+            getOutSideInTakeRight = hardwareMap.get(Servo.class,"outSideRight");
+            launchAdjuster = hardwareMap.get(Servo.class,"launchaJuster");
 
         } catch (Exception e){
-            telemetry.addLine("blocker No Work");
+            telemetry.addLine("both blocker wheels not work");
         }
         try {
             topShootMover = hardwareMap.get(Servo.class,"topShootMover");
@@ -293,7 +297,7 @@ public class BiobuzzTeleMain extends OpMode{
         //driver 2
         // up d pad block up
         // down d pad block down
-        if (blocker!= null) {
+        /*if (blocker!= null) {
 //            if (timer.milliseconds() > 500 && gamepad2.dpad_up && bangBang.getVelocity()>=(defaultShootVelocity - 30)) {
 //                blocker.setPosition(.25);
 //                timer.reset();
@@ -310,9 +314,9 @@ public class BiobuzzTeleMain extends OpMode{
 //                blocker.setPosition(.75);
 //            }
             if (bangBang.getVelocity()>=(defaultShootVelocity - 30) && gamepad2.dpad_up){
-                blocker.setPosition(.0);
+               // blocker.setPosition(.0);
             } else {
-                blocker.setPosition(.6);
+             //   blocker.setPosition(.6);
             }
             telemetry.addData("topShootMover", topShootMover.getPosition());
 
@@ -322,8 +326,12 @@ public class BiobuzzTeleMain extends OpMode{
             telemetry.addLine("         UP - Blocker up    ");
             telemetry.addLine("  left                  right   ");
             telemetry.addLine("         Down - Blocker down");
-            telemetry.addData("Block position", blocker.getPosition());
+         //   telemetry.addData("Block position", blocker.getPosition());
+        }*/
+        if (gamepad1.dpad_up){
+            blockerWheelLeft.setPosition(.99);
         }
+
         telemetry.update();
     }
 }
