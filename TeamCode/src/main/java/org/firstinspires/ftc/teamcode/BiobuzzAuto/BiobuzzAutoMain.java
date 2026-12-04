@@ -19,11 +19,14 @@ public class BiobuzzAutoMain extends LinearOpMode {
     // set alliance value based on position and can override with B
     public String alliance = "red";
     private final PoseFactory poseFactory = PoseFactory.degrees();
+    private String robotPath = "none";
 
     private static final Pose start =
             new Pose(56, 9, Math.toRadians(90));
     private final Pose point1 = poseFactory.of(36, 9, 90);
     private final Pose point2 = poseFactory.of(15, 95, 90);
+    private final Pose greenStart = poseFactory.of(18,125,90);
+    private final Pose greenEnd = poseFactory.of(15,100,90);
 
     private static final Pose BLUE_START_POSE =
             new Pose(132, 60, Math.toRadians(90));
@@ -62,6 +65,19 @@ public class BiobuzzAutoMain extends LinearOpMode {
             //telemetry.addData("Y",pose.y());
             telemetry.update();
         }
+        if (robotPath.equals("green")){
+            follower.setPose(greenStart);
+            follower.follow(greenPath());
+            while (opModeIsActive() && follower.isBusy()){
+                follower.update();
+                telemetryDebug();
+            }
+        }
+        if (gamepad1.a){
+            robotPath = "green";
+        }
+        telemetry.addData("robot path", robotPath);
+
 
         waitForStart();
 
@@ -76,6 +92,11 @@ public class BiobuzzAutoMain extends LinearOpMode {
         }
         // Execute the second path and wait for it to finish
         follower.follow(path2());
+        while (opModeIsActive() && follower.isBusy()) {
+            follower.update();
+            telemetryDebug(); // adds real-time debugging updates here
+        }
+        follower.follow(greenPath());
         while (opModeIsActive() && follower.isBusy()) {
             follower.update();
             telemetryDebug(); // adds real-time debugging updates here
@@ -128,6 +149,9 @@ public class BiobuzzAutoMain extends LinearOpMode {
     }
     public Path path2() {
         return line(point1, point2).constant(point2);
+    }
+    public Path greenPath() {
+        return line(greenStart, greenEnd).constant(point1);//.facingPoint(point1);
     }
     public void telemetryDebug(){
         telemetry.addData("x", follower.pose().x());

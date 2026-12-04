@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.BiobuzzAuto.AutoState;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
-@Disabled
+//@Disabled
 @TeleOp(name="BiobuzzTeleMain")
 public class BiobuzzTeleMainToy extends OpMode{
 
@@ -84,15 +84,16 @@ public class BiobuzzTeleMainToy extends OpMode{
 
         Pose pose = follower.pose();
 
-        double forward = -gamepad1.left_stick_y;
+        double forward = gamepad1.left_stick_y;
         //neg for real bot ; toy positive
         double strafe = gamepad1.left_stick_x;
-        double rotate = gamepad1.right_stick_x;
+        double rotate = -gamepad1.right_stick_x;
 
         double targetX;
         double targetY;
         // Fienld-centric trasnsform
-        double heading = pose.heading()+ Math.PI / 2.0;
+        //double heading = pose.heading()+ Math.PI / 2.0;
+        double heading = pose.heading();
   // add 90 degers to change side! :)
         // Opional alliance adjustment
         if (alliance.equalsIgnoreCase("red")) {
