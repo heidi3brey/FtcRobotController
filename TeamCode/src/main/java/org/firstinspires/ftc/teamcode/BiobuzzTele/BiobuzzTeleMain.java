@@ -41,8 +41,8 @@ public class BiobuzzTeleMain extends OpMode{
     public CRServo flipperUpper;
     public Servo blockerWheelLeft;
     public Servo blockerWheelRight;
-    public Servo outSideInTakeLeft;
-    public Servo getOutSideInTakeRight;
+    public CRServo outsideInTakeLeft;
+    public CRServo outsideInTakeRight;
     public Servo launchAdjuster;
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
@@ -110,8 +110,8 @@ public class BiobuzzTeleMain extends OpMode{
         try {
             blockerWheelLeft = hardwareMap.get(Servo.class,"blockLeft");
             blockerWheelRight = hardwareMap.get(Servo.class,"blockRight");
-            outSideInTakeLeft = hardwareMap.get(Servo.class,"outSideLeft");
-            getOutSideInTakeRight = hardwareMap.get(Servo.class,"outSideRight");
+            outsideInTakeLeft = hardwareMap.get(CRServo.class,"leftMiniIntake");
+            outsideInTakeRight = hardwareMap.get(CRServo.class,"rightMiniIntake");
 
         } catch (Exception e){
             telemetry.addLine("both blocker wheels not work");
@@ -142,6 +142,8 @@ public class BiobuzzTeleMain extends OpMode{
         if (launchAdjuster != null) {
             launchAdjuster.setPosition(defaultAdjusterPosition);
         }
+        //outsideInTakeLeft.setPosition(0.2);
+        //outsideInTakeRight.setPosition(0.2);
     }
 
     @Override
@@ -282,6 +284,8 @@ public class BiobuzzTeleMain extends OpMode{
                 //intake ON
                 pickup.setPower(0.5);
                 spinner.setPower(-1);
+                outsideInTakeRight.setPower(1);
+                outsideInTakeLeft.setPower(1);
                 //flipperUpper.setPower(-0.5);
             } else if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
                 //intake OFF
@@ -351,6 +355,8 @@ public class BiobuzzTeleMain extends OpMode{
         }
         telemetry.addData("rightTrigger work", gamepad1.right_trigger);
         telemetry.addData("leftTrigger work", gamepad1.left_trigger);
+        telemetry.addData("Left Intake", outsideInTakeLeft.getPower());
+        telemetry.addData("Right Intake", outsideInTakeRight.getPower());
 
 
         telemetry.update();
