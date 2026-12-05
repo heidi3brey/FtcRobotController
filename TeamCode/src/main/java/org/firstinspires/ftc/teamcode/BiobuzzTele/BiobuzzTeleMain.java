@@ -47,6 +47,7 @@ public class BiobuzzTeleMain extends OpMode{
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -950;
+    public double defaultAdjusterPosition = 0.49;
     private ElapsedTime timer = new ElapsedTime();
     public Servo topShootMover;
 
@@ -111,10 +112,15 @@ public class BiobuzzTeleMain extends OpMode{
             blockerWheelRight = hardwareMap.get(Servo.class,"blockRight");
             outSideInTakeLeft = hardwareMap.get(Servo.class,"outSideLeft");
             getOutSideInTakeRight = hardwareMap.get(Servo.class,"outSideRight");
-            launchAdjuster = hardwareMap.get(Servo.class,"launchaJuster");
 
         } catch (Exception e){
             telemetry.addLine("both blocker wheels not work");
+        }
+        try {
+
+            launchAdjuster = hardwareMap.get(Servo.class,"launcherAdjuster");
+        } catch (Exception e){
+            telemetry.addLine("launchAdjuster no work");
         }
         try {
             topShootMover = hardwareMap.get(Servo.class,"topShootMover");
@@ -133,6 +139,9 @@ public class BiobuzzTeleMain extends OpMode{
     public void start(){
         //limelight.start();
         bangBang.setVelocity(defaultShootVelocity);
+        if (launchAdjuster != null) {
+            launchAdjuster.setPosition(defaultAdjusterPosition);
+        }
     }
 
     @Override
@@ -239,10 +248,10 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("Y", pose.y());
         telemetry.addData("Heading", pose.heading());
         if (bangBang!= null) {
-            if (gamepad1.leftTriggerWasReleased() || gamepad2.leftTriggerWasReleased()) {
+            if (gamepad2.leftTriggerWasReleased()) {
                 //shootbang shooting moter
                 bangBang.setVelocity(defaultShootVelocity);
-            } else if (gamepad1.rightTriggerWasReleased() || gamepad2.rightTriggerWasReleased()) {
+            } else if (gamepad2.rightTriggerWasReleased()) {
                 bangBang.setVelocity(0);
             } else if (gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()) {
                 //decrease shoot speed
@@ -328,9 +337,21 @@ public class BiobuzzTeleMain extends OpMode{
             telemetry.addLine("         Down - Blocker down");
          //   telemetry.addData("Block position", blocker.getPosition());
         }*/
-        if (gamepad1.dpad_up){
-            blockerWheelLeft.setPosition(.99);
+        if (gamepad1.x){
+            blockerWheelLeft.setPosition(0.5);
+            blockerWheelRight.setPosition(0.5);
         }
+        if(gamepad1.rightTriggerWasReleased()){
+            launchAdjuster.setPosition(0.6);
+        } else if (gamepad1.leftTriggerWasReleased()) {
+            launchAdjuster.setPosition(defaultAdjusterPosition);
+        }
+        if (launchAdjuster != null){
+            telemetry.addData("launcherAdjuster", launchAdjuster.getPosition());
+        }
+        telemetry.addData("rightTrigger work", gamepad1.right_trigger);
+        telemetry.addData("leftTrigger work", gamepad1.left_trigger);
+
 
         telemetry.update();
     }
