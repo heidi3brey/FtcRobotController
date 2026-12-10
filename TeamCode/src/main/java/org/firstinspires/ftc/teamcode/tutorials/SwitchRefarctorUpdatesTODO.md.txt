@@ -1,0 +1,235 @@
+# FTC Refactor Plan - Practice Before Saturday Meet
+
+## Goal
+
+The goal of today's work is **not to add new features**.
+
+The goal is to improve the code foundation so future additions are easier and safer.
+
+If the robot behavior changes after this refactor, stop and investigate. We are reorganizing code, not changing functionality.
+
+---
+
+# Priority 1 - Create a RobotHardware Class
+
+Create a single class that contains all motors, servos, and sensors.
+
+Example hardware to include:
+
+- pickup
+- spinner
+- bangBang shooter
+- leftMiniIntake
+- rightMiniIntake
+- flipperUpper
+- launcherAdjuster
+- topShootMover
+- future sensors
+
+Benefits:
+
+- Hardware defined in one location
+- Easier debugging
+- Less duplicate code
+- Auto and TeleOp can share the same hardware definitions
+- Faster initialization
+
+Rule:
+
+**All hardwareMap.get() calls belong inside RobotHardware.**
+
+---
+
+# Priority 2 - Remove hardwareMap.get() From States
+
+Current issue:
+
+Some states are looking up hardware every time execute() runs.
+
+We want:
+
+- Hardware initialized once
+- Execute methods only control hardware
+
+Good pattern:
+
+- Initialize hardware in RobotHardware
+- Pass RobotHardware into each state
+
+States should only contain robot actions.
+
+Example:
+
+IntakeState.execute()
+
+- turn on pickup
+- turn on spinner
+- turn on mini intakes
+
+No hardware lookups.
+
+---
+
+# Priority 3 - Fix State Dependencies
+
+States should never reference other states.
+
+Bad:
+
+OffState → caseIntake → pickup
+
+Good:
+
+OffState → RobotHardware → pickup
+
+States should not know another state exists.
+
+Every state talks only to RobotHardware.
+
+---
+
+# Priority 4 - Complete State Machine Structure
+
+Target states:
+
+- INTAKE
+- OFF
+- REVERSE
+
+Suggested controls:
+
+- A = INTAKE
+- X = OFF
+- B = REVERSE
+
+Every state should have a clear purpose.
+
+---
+
+# Priority 5 - Move State Changes Outside Switch Statement
+
+Button presses determine the current state.
+
+Switch statement executes the current state.
+
+Flow should be:
+
+1. Read gamepad inputs
+2. Change state if necessary
+3. Execute current state
+4. Display telemetry
+
+Do not mix state changes inside state execution.
+
+---
+
+# Priority 6 - Clean Up Naming
+
+Use:
+
+- RobotState
+- IntakeState
+- OffState
+- ReverseState
+
+Use enum values:
+
+- INTAKE
+- OFF
+- REVERSE
+
+Consistent naming makes code easier for new team members to understand.
+
+---
+
+# Priority 7 - Prepare For Auto Reuse
+
+Do NOT rewrite autonomous this week.
+
+Just make sure this becomes possible:
+
+RobotHardware robot = new RobotHardware(hardwareMap);
+
+Both Auto and TeleOp should be able to use the same RobotHardware class.
+
+That is the long-term goal.
+
+---
+
+# Do Before Saturday
+
+✅ Create RobotHardware
+
+✅ Move hardware definitions to RobotHardware
+
+✅ Remove hardwareMap.get() from execute methods
+
+✅ Fix OffState dependencies
+
+✅ Finish Intake / Off / Reverse states
+
+✅ Move state transitions outside switch
+
+✅ Test TeleOp thoroughly
+
+✅ Verify Auto still runs
+
+---
+
+# Do NOT Do Before Saturday
+
+❌ Rewrite autonomous
+
+❌ Add shooter autonomous
+
+❌ Add Limelight auto-targeting
+
+❌ Add major new features
+
+❌ Redesign Pedro paths
+
+❌ Major architecture changes
+
+---
+
+# Final Success Criteria
+
+By the end of practice the structure should look like:
+
+TeleOp
+
+→ Read Controllers
+
+→ Change State
+
+→ Execute State
+
+→ Telemetry
+
+States
+
+→ IntakeState
+
+→ OffState
+
+→ ReverseState
+
+All states use:
+
+→ RobotHardware
+
+RobotHardware contains:
+
+→ Motors
+
+→ Servos
+
+→ Sensors
+
+---
+
+# Meet Week Philosophy
+
+A slightly ugly robot that has been tested for hours will usually outperform a beautifully refactored robot that was tested for only a few minutes.
+
+Get the foundation improved, verify everything works, and spend the remaining time driving and practicing.
