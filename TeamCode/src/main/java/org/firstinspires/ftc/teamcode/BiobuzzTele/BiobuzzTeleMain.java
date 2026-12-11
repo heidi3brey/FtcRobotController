@@ -19,13 +19,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.BiobuzzAuto.AutoState;
 import org.firstinspires.ftc.teamcode.mechanisms.Intake;
+import org.firstinspires.ftc.teamcode.mechanisms.Reverse;
+import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
 import org.firstinspires.ftc.teamcode.mechanisms.caseIntake;
 import org.firstinspires.ftc.teamcode.mechanisms.offState;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name="BiobuzzTeleMain")
 public class BiobuzzTeleMain extends OpMode{
-    private Robot robot;
+
 
     // --------------------------
     // Field Coordinates
@@ -47,8 +49,10 @@ public class BiobuzzTeleMain extends OpMode{
 
     }
     private robotstate currentState;
+    private RobotHardware robot;
     private caseIntake caseIntake;
     private offState offState;
+    private Reverse reverseState;
     public DcMotorEx bangBang;
     public CRServo flipperUpper;
     public CRServo blockerWheelLeft;
@@ -65,8 +69,10 @@ public class BiobuzzTeleMain extends OpMode{
     private boolean launchCommandLast;
     @Override
     public void init(){
-        caseIntake = new caseIntake(hardwareMap, telemetry);
-        offState = new offState();
+        robot = new RobotHardware(hardwareMap);
+        offState = new offState(robot);
+        reverseState=new Reverse(robot);
+        caseIntake=new caseIntake(robot);
         currentState = robotstate.caseIntake;
         // Follower
         // creates new field with robot at (0,0,0) by default
@@ -290,6 +296,9 @@ public class BiobuzzTeleMain extends OpMode{
                 case offState:
                     offState.execute();
                     break;
+                case reverseState:
+                    Reverse.execute();
+                    break;
             /*if(gamepad1.aWasReleased() || gamepad2.aWasReleased()){
                 //intake ON
                 //flipperUpper.setPower(-0.5);
@@ -309,7 +318,11 @@ public class BiobuzzTeleMain extends OpMode{
             }
             if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
                 //intake OFF
-                currentState = robotstate.offState;}
+                currentState = robotstate.offState;
+            } else if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) {
+                currentState = robotstate.reverseState;
+
+            }
         }
 
 

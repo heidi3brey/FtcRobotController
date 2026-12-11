@@ -9,20 +9,24 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 @Disabled
 
 public class offState {
-    private caseIntake caseIntake;
+
+    private RobotHardware robot;
     /*public offState (caseIntake caseIntake){
         this.caseIntake = caseIntake;
     }*/
+    public offState(RobotHardware robot){
+        this.robot = robot;
+    }
     public void execute() {
 
-        caseIntake.pickup.setPower(0.5);
-        caseIntake.spinner.setPower(-1);
-        caseIntake.outsideInTakeRight.setPower(1);
-        caseIntake. outsideInTakeLeft.setPower(1);
-        telemetry.addData("Pick up motor power: ", caseIntake.pickup.getPower());
-        telemetry.addData("Spinner motor power: ", -caseIntake.spinner.getPower());
-        telemetry.addData("Left Intake", caseIntake.outsideInTakeLeft.getPower());
-        telemetry.addData("Right Intake", caseIntake.outsideInTakeRight.getPower());
+        robot.pickup.setPower(0.5);
+        robot.spinner.setPower(-1);
+        robot.outsideInTakeRight.setPower(1);
+        robot. outsideInTakeLeft.setPower(1);
+        telemetry.addData("Pick up motor power: ", robot.pickup.getPower());
+        telemetry.addData("Spinner motor power: ", -robot.spinner.getPower());
+        telemetry.addData("Left Intake", robot.outsideInTakeLeft.getPower());
+        telemetry.addData("Right Intake", robot.outsideInTakeRight.getPower());
         telemetry.update();
     }
 }
