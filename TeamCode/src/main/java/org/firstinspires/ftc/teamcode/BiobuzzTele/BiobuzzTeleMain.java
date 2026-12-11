@@ -1,35 +1,21 @@
 package org.firstinspires.ftc.teamcode.BiobuzzTele;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
-import static java.lang.Thread.sleep;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.CRServo;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.robot.Robot;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
 import org.firstinspires.ftc.teamcode.BiobuzzAuto.AutoState;
-import org.firstinspires.ftc.teamcode.mechanisms.Intake;
 import org.firstinspires.ftc.teamcode.mechanisms.Reverse;
 import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
 import org.firstinspires.ftc.teamcode.mechanisms.caseIntake;
 import org.firstinspires.ftc.teamcode.mechanisms.offState;
+import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name="BiobuzzTeleMain")
 public class BiobuzzTeleMain extends OpMode{
-
-
     // --------------------------
     // Field Coordinates
     // --------------------------
@@ -46,14 +32,15 @@ public class BiobuzzTeleMain extends OpMode{
     public enum robotstate{
         caseIntake,
         offState,
-        reverseState
-
+        reverseState,
+        shootPollen
     }
     private robotstate currentState;
     private RobotHardware robot;
     private caseIntake caseIntake;
     private offState offState;
     private Reverse reverseState;
+    private shootPollen shootPollen;
 
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
@@ -67,9 +54,10 @@ public class BiobuzzTeleMain extends OpMode{
     public void init(){
         robot = new RobotHardware(hardwareMap);
         offState = new offState(robot);
-        reverseState=new Reverse(robot);
-        caseIntake=new caseIntake(robot);
-        currentState = robotstate.caseIntake;
+        reverseState = new Reverse(robot);
+        caseIntake = new caseIntake(robot);
+        shootPollen = new shootPollen(robot);
+        currentState = robotstate.offState;
         // Follower
         // creates new field with robot at (0,0,0) by default
         follower = Constants.create(hardwareMap);
@@ -88,16 +76,10 @@ public class BiobuzzTeleMain extends OpMode{
         }*/
 
         telemetry.addData("Alliance", alliance);
-
         //telemetry.addData("Stored X",AutoState.pos[0]);
-
         //telemetry.addData("Stored Y",AutoState.pos[1]);
 
-        telemetry.addData(
-                "Stored Heading",
-                Math.toDegrees(
-                        AutoState.lastPose.heading()));
-
+        telemetry.addData("Stored Heading", Math.toDegrees(AutoState.lastPose.heading()));
         telemetry.addLine("biobuzz telyop ready");
 
         telemetry.update();
@@ -107,17 +89,14 @@ public class BiobuzzTeleMain extends OpMode{
     public void start(){
         //limelight.start();
         robot.bangBang.setVelocity(defaultShootVelocity);
-        if (robot.launchAdjuster != null) {
-            robot.launchAdjuster.setPosition(defaultAdjusterPosition);
-        }
+        robot.launchAdjuster.setPosition(defaultAdjusterPosition);
+        currentState=robotstate.caseIntake;
         //outsideInTakeLeft.setPosition(0.2);
         //outsideInTakeRight.setPosition(0.2);
     }
 
     @Override
     public void loop() {
-
-
         follower.update();
 
         Pose pose = follower.pose();
@@ -199,9 +178,7 @@ public class BiobuzzTeleMain extends OpMode{
             if (fieldOrBot.equals("field")) {
                 fieldOrBot = "bot";
             } else {
-
                  fieldOrBot = "field";
-
                 }
         }
         if (fieldOrBot.equals("field")){
@@ -209,12 +186,9 @@ public class BiobuzzTeleMain extends OpMode{
 
         } else {
             follower.manual (forward,strafe,rotate);
-
         }
         telemetry.addData("field",fieldOrBot);
-
-
-
+        telemetry.addData("RobotState",currentState);
         telemetry.addData("X", pose.x());
         telemetry.addData("Y", pose.y());
         telemetry.addData("Heading", pose.heading());
@@ -249,6 +223,7 @@ public class BiobuzzTeleMain extends OpMode{
             telemetry.addLine("------------------------------------");
             if (gamepad1.b || gamepad2.b){
                 reverseState.execute();
+                currentState = robotstate.reverseState;
             }else {
                 switch (currentState) {
                     case caseIntake:
@@ -257,31 +232,23 @@ public class BiobuzzTeleMain extends OpMode{
                     case offState:
                         offState.execute();
                         break;
-
-            /*if(gamepad1.aWasReleased() || gamepad2.aWasReleased()){
-                //intake ON
-                //flipperUpper.setPower(-0.5);
-            } else if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
-                //intake OFF
-                spinner.setPower(0);
-                pickup.setPower(0);
-                flipperUpper.setPower(0);
-            }else if (gamepad1.bWasPressed() || gamepad2.bWasPressed()){
-                // reverse
-                pickup.setPower(-0.5);
-                spinner.setPower(1);
-            }else if (gamepad1.bWasReleased() || gamepad2.bWasReleased()){
-                //back to normal
-                pickup.setPower(0.5);
-                spinner.setPower(-1);*/
+                    case reverseState:
+                        currentState = robotstate.caseIntake;
+                        break;
+                    case shootPollen:
+                        shootPollen.execute();
+                        break;
                 }
             }
             if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
                 //intake OFF
                 currentState = robotstate.offState;
             } else if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
+                //intake ON
                 currentState = robotstate.caseIntake;
-
+            } else if (gamepad2.dpad_up ){
+                //shoot
+                currentState = robotstate.shootPollen;
             }
         }
 
@@ -344,6 +311,9 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("Spinner motor power: ", -robot.spinner.getPower());
         telemetry.addData("Left Intake", robot.outsideInTakeLeft.getPower());
         telemetry.addData("Right Intake", robot.outsideInTakeRight.getPower());
+        telemetry.addData("grey right", robot.blockerWheelRight.getPower());
+        telemetry.addData("grey left", robot.blockerWheelLeft.getPower());
+        telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
 
         telemetry.update();
     }

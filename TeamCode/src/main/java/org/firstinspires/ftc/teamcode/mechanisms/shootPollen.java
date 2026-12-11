@@ -7,12 +7,9 @@ public class shootPollen {
     }
     public void execute() {
 
-
-
-
-
         robot.blockerWheelLeft.setPower(0.2);
         robot.blockerWheelRight.setPower(0.2);
+        robot.launchAdjuster.setPosition(0.3);
 
         //telemetry.update();
 

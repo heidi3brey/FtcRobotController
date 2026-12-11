@@ -19,8 +19,24 @@ public class RobotHardware {
     public CRServo blockerWheelLeft;
     public CRServo blockerWheelRight;
     public Servo launchAdjuster;
-    public Servo topShootMover;
-    public RobotHardware(HardwareMap hw){
+    //public Servo topShootMover;
+    public RobotHardware(HardwareMap hw) {
+        spinner = hw.get(DcMotorEx.class, "spinner");
+        pickup = hw.get(DcMotorEx.class, "pickup");
+        //outsideInTakeLeft = hw.get(CRServo.class, "leftMiniIntake");
+        outsideInTakeRight = hw.get(CRServo.class, "rightMiniIntake");
+        outsideInTakeLeft = hw.get(CRServo.class, "outsideLeft");
+        //outsideInTakeRight = hw.get(CRServo.class, "outsideRight");
+
+        bangBang = hw.get(DcMotorEx.class,"shootBang");
+
+        flipperUpper = hw.get(CRServo.class,"flipperUpper");
+        blockerWheelLeft = hw.get(CRServo.class,"blockLeft");
+        blockerWheelRight = hw.get(CRServo.class,"blockRight");
+        launchAdjuster = hw.get(Servo.class,"launcherAdjuster");
+        //topShootMover = hw.get(Servo.class,"topShootMover");
+    }
+    /*public RobotHardware(HardwareMap hw){
         try {
             spinner = hw.get(DcMotorEx.class, "spinner");
 
@@ -60,8 +76,6 @@ public class RobotHardware {
         try {
             blockerWheelLeft = hardwareMap.get(CRServo.class,"blockLeft");
             blockerWheelRight = hardwareMap.get(CRServo.class,"blockRight");
-
-
         } catch (Exception e){
             //telemetry.addLine("both blocker wheels not work");
         }
@@ -82,5 +96,5 @@ public class RobotHardware {
         } catch (Exception e){
             //telemetry.addLine("BangBang No Work");
         }
-    }
+    }*/
 }
