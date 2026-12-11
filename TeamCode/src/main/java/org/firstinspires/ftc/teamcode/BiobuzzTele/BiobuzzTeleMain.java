@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.BiobuzzTele;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 import static java.lang.Thread.sleep;
 
 import com.pedropathing.follower.Follower;
@@ -53,18 +54,13 @@ public class BiobuzzTeleMain extends OpMode{
     private caseIntake caseIntake;
     private offState offState;
     private Reverse reverseState;
-    public DcMotorEx bangBang;
-    public CRServo flipperUpper;
-    public CRServo blockerWheelLeft;
-    public CRServo blockerWheelRight;
-    public Servo launchAdjuster;
+
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -950;
     public double defaultAdjusterPosition = 0.49;
     public double nectarAdjusterPosition = 0.6;
     private ElapsedTime timer = new ElapsedTime();
-    public Servo topShootMover;
 
     private boolean launchCommandLast;
     @Override
@@ -103,54 +99,16 @@ public class BiobuzzTeleMain extends OpMode{
                         AutoState.lastPose.heading()));
 
         telemetry.addLine("biobuzz telyop ready");
-        try {
-            bangBang = hardwareMap.get(DcMotorEx.class,"shootBang");
 
-        } catch (Exception e){
-            telemetry.addLine ("ShootBang No Work");
-        }
-
-
-        try {
-            flipperUpper = hardwareMap.get(CRServo.class, "flipperUpper");
-
-        } catch (Exception e){
-            telemetry.addLine("FlipperUpper No Work");
-        }
-        try {
-            blockerWheelLeft = hardwareMap.get(CRServo.class,"blockLeft");
-            blockerWheelRight = hardwareMap.get(CRServo.class,"blockRight");
-
-
-        } catch (Exception e){
-            telemetry.addLine("both blocker wheels not work");
-        }
-        try {
-
-            launchAdjuster = hardwareMap.get(Servo.class,"launcherAdjuster");
-        } catch (Exception e){
-            telemetry.addLine("launchAdjuster no work");
-        }
-        try {
-            topShootMover = hardwareMap.get(Servo.class,"topShootMover");
-        } catch (Exception e){
-            telemetry.addLine("topShootMover no Work");
-        }
-        try {
-            bangBang.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        } catch (Exception e){
-            telemetry.addLine("BangBang No Work");
-        }
         telemetry.update();
     }
 
     @Override
     public void start(){
         //limelight.start();
-        bangBang.setVelocity(defaultShootVelocity);
-        if (launchAdjuster != null) {
-            launchAdjuster.setPosition(defaultAdjusterPosition);
+        robot.bangBang.setVelocity(defaultShootVelocity);
+        if (robot.launchAdjuster != null) {
+            robot.launchAdjuster.setPosition(defaultAdjusterPosition);
         }
         //outsideInTakeLeft.setPosition(0.2);
         //outsideInTakeRight.setPosition(0.2);
@@ -260,27 +218,27 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("X", pose.x());
         telemetry.addData("Y", pose.y());
         telemetry.addData("Heading", pose.heading());
-        if (bangBang!= null) {
+        if (robot.bangBang!= null) {
             if (gamepad2.leftTriggerWasReleased()) {
                 //shootbang shooting moter
-                bangBang.setVelocity(defaultShootVelocity);
+                robot.bangBang.setVelocity(defaultShootVelocity);
             } else if (gamepad2.rightTriggerWasReleased()) {
-                bangBang.setVelocity(0);
+                robot.bangBang.setVelocity(0);
             } else if (gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()) {
                 //decrease shoot speed
-                bangBang.setVelocity(bangBang.getVelocity() + 5);
+                robot.bangBang.setVelocity(robot.bangBang.getVelocity() + 5);
             } else if (gamepad1.leftBumperWasReleased() || gamepad2.leftBumperWasReleased()) {
                 //increase shoot speed
-                bangBang.setVelocity(bangBang.getVelocity() - 5);
+                robot.bangBang.setVelocity(robot.bangBang.getVelocity() - 5);
             }
         }
         telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
         telemetry.addLine("   left bumper: +speed-----right bumper: -speed");
         telemetry.addLine("left trigger: shoot ON---right trigger: shoot OFF");
         telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        if (bangBang!= null) {
-            telemetry.addData("Shoot Speed ", -bangBang.getPower());
-            telemetry.addData("Shoot Velocity", -bangBang.getVelocity());
+        if (robot.bangBang!= null) {
+            telemetry.addData("Shoot Speed ", -robot.bangBang.getPower());
+            telemetry.addData("Shoot Velocity", -robot.bangBang.getVelocity());
 
             //data for controls
             telemetry.addLine("------------------------------------");
@@ -289,16 +247,17 @@ public class BiobuzzTeleMain extends OpMode{
             telemetry.addLine(" [X] OFF                [B] REVERSE");
             telemetry.addLine("      [A] ON ");
             telemetry.addLine("------------------------------------");
-            switch (currentState){
-                case caseIntake:
-                    caseIntake.execute();
-                    break;
-                case offState:
-                    offState.execute();
-                    break;
-                case reverseState:
-                    Reverse.execute();
-                    break;
+            if (gamepad1.b || gamepad2.b){
+                reverseState.execute();
+            }else {
+                switch (currentState) {
+                    case caseIntake:
+                        caseIntake.execute();
+                        break;
+                    case offState:
+                        offState.execute();
+                        break;
+
             /*if(gamepad1.aWasReleased() || gamepad2.aWasReleased()){
                 //intake ON
                 //flipperUpper.setPower(-0.5);
@@ -315,12 +274,13 @@ public class BiobuzzTeleMain extends OpMode{
                 //back to normal
                 pickup.setPower(0.5);
                 spinner.setPower(-1);*/
+                }
             }
             if (gamepad1.xWasReleased() || gamepad2.xWasReleased()){
                 //intake OFF
                 currentState = robotstate.offState;
-            } else if (gamepad1.bWasPressed() || gamepad2.bWasPressed()) {
-                currentState = robotstate.reverseState;
+            } else if (gamepad1.aWasPressed() || gamepad2.aWasPressed()) {
+                currentState = robotstate.caseIntake;
 
             }
         }
@@ -363,24 +323,27 @@ public class BiobuzzTeleMain extends OpMode{
             telemetry.addLine("         Down - Blocker down");
          //   telemetry.addData("Block position", blocker.getPosition());
         }*/
-        if (gamepad1.x){
-            blockerWheelLeft.setPower(0.5);
-            blockerWheelRight.setPower(0.5);
+        /*if (gamepad1.x){
+            robot.blockerWheelLeft.setPower(0.5);
+            robot.blockerWheelRight.setPower(0.5);
         }
         if(gamepad1.rightTriggerWasReleased()){
-            launchAdjuster.setPosition(nectarAdjusterPosition);
+            robot.launchAdjuster.setPosition(nectarAdjusterPosition);
         } else if (gamepad1.leftTriggerWasReleased()) {
-            launchAdjuster.setPosition(defaultAdjusterPosition);
+            robot.launchAdjuster.setPosition(defaultAdjusterPosition);
         }
         if (launchAdjuster != null){
             telemetry.addData("launcherAdjuster", launchAdjuster.getPosition());
-        }
+        }*/
         telemetry.addData("rightTrigger work", gamepad1.right_trigger);
         telemetry.addData("leftTrigger work", gamepad1.left_trigger);
 
         telemetry.addData("robotState", currentState);
 
-
+        telemetry.addData("Pick up motor power: ", robot.pickup.getPower());
+        telemetry.addData("Spinner motor power: ", -robot.spinner.getPower());
+        telemetry.addData("Left Intake", robot.outsideInTakeLeft.getPower());
+        telemetry.addData("Right Intake", robot.outsideInTakeRight.getPower());
 
         telemetry.update();
     }
