@@ -44,7 +44,7 @@ public class RobotHardware {
             //telemetry.addLine("Outside intakes no work");
         }
         try {
-            bangBang = hardwareMap.get(DcMotorEx.class,"shootBang");
+            bangBang = hw.get(DcMotorEx.class,"shootBang");
 
         } catch (Exception e){
             //telemetry.addLine ("ShootBang No Work");
@@ -52,27 +52,26 @@ public class RobotHardware {
 
 
         try {
-            flipperUpper = hardwareMap.get(CRServo.class, "flipperUpper");
+            flipperUpper = hw.get(CRServo.class, "flipperUpper");
 
         } catch (Exception e){
             //telemetry.addLine("FlipperUpper No Work");
         }
         try {
-            blockerWheelLeft = hardwareMap.get(CRServo.class,"blockLeft");
-            blockerWheelRight = hardwareMap.get(CRServo.class,"blockRight");
-
-
+            blockerWheelLeft = hw.get(CRServo.class,"blockLeft");
+            blockerWheelRight = hw.get(CRServo.class,"blockRight");
+            blockerWheelRight.setPower(1);
         } catch (Exception e){
             //telemetry.addLine("both blocker wheels not work");
         }
         try {
 
-            launchAdjuster = hardwareMap.get(Servo.class,"launcherAdjuster");
+            launchAdjuster = hw.get(Servo.class,"launcherAdjuster");
         } catch (Exception e){
             //telemetry.addLine("launchAdjuster no work");
         }
         try {
-            topShootMover = hardwareMap.get(Servo.class,"topShootMover");
+            topShootMover = hw.get(Servo.class,"topShootMover");
         } catch (Exception e){
             //telemetry.addLine("topShootMover no Work");
         }

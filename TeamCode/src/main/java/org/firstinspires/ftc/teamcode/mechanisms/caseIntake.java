@@ -21,16 +21,17 @@ public class caseIntake {
     }
 
     public void execute() {
-
-
-
-
         robot.pickup.setPower(1);
         robot.spinner.setPower(-1);
         robot.outsideInTakeRight.setPower(1);
         robot.outsideInTakeLeft.setPower(1);
-        robot.blockerWheelLeft.setPower(0.2);
-        robot.blockerWheelRight.setPower(0.2);
+        if (robot.blockerWheelRight != null){
+            robot.blockerWheelRight.setPower(1);
+        }
+        if (robot.blockerWheelLeft != null) {
+            robot.blockerWheelLeft.setPower(1);
+        }
+
 
         //telemetry.update();
 
