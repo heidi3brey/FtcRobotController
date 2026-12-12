@@ -45,6 +45,7 @@ public class BiobuzzTeleMain extends OpMode{
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -950;
+    public double currentShootVelocity = defaultShootVelocity;
     public double defaultAdjusterPosition = 0.49;
     public double nectarAdjusterPosition = 0.6;
     private ElapsedTime timer = new ElapsedTime();
@@ -90,9 +91,7 @@ public class BiobuzzTeleMain extends OpMode{
         //limelight.start();
         robot.bangBang.setVelocity(defaultShootVelocity);
         robot.launchAdjuster.setPosition(defaultAdjusterPosition);
-        currentState=robotstate.caseIntake;
-        //outsideInTakeLeft.setPosition(0.2);
-        //outsideInTakeRight.setPosition(0.2);
+        currentState = robotstate.caseIntake;
     }
 
     @Override
@@ -188,10 +187,15 @@ public class BiobuzzTeleMain extends OpMode{
             follower.manual (forward,strafe,rotate);
         }
         telemetry.addData("field",fieldOrBot);
-        telemetry.addData("RobotState",currentState);
+        telemetry.addData("~~~~~~~~~~~~~~~~RobotState",currentState);
         telemetry.addData("X", pose.x());
         telemetry.addData("Y", pose.y());
         telemetry.addData("Heading", pose.heading());
+
+        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        telemetry.addLine("   left bumper: +speed-----right bumper: -speed");
+        telemetry.addLine("left trigger: shoot ON---right trigger: shoot OFF");
+        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
         if (robot.bangBang!= null) {
             if (gamepad2.leftTriggerWasReleased()) {
                 //shootbang shooting moter
@@ -200,23 +204,22 @@ public class BiobuzzTeleMain extends OpMode{
                 robot.bangBang.setVelocity(0);
             } else if (gamepad1.rightBumperWasReleased() || gamepad2.rightBumperWasReleased()) {
                 //decrease shoot speed
-                robot.bangBang.setVelocity(robot.bangBang.getVelocity() + 5);
+                currentShootVelocity = currentShootVelocity + 5;
+                robot.bangBang.setVelocity(currentShootVelocity);
             } else if (gamepad1.leftBumperWasReleased() || gamepad2.leftBumperWasReleased()) {
                 //increase shoot speed
-                robot.bangBang.setVelocity(robot.bangBang.getVelocity() - 5);
+                currentShootVelocity = currentShootVelocity - 5;
+                robot.bangBang.setVelocity(currentShootVelocity);
             }
         }
-        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-        telemetry.addLine("   left bumper: +speed-----right bumper: -speed");
-        telemetry.addLine("left trigger: shoot ON---right trigger: shoot OFF");
-        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+
         if (robot.bangBang!= null) {
             telemetry.addData("Shoot Speed ", -robot.bangBang.getPower());
             telemetry.addData("Shoot Velocity", -robot.bangBang.getVelocity());
 
             //data for controls
             telemetry.addLine("------------------------------------");
-            telemetry.addLine("------------Intake----------------- ");
+            telemetry.addLine("------------Intake-Both------------ ");
             telemetry.addLine("      [Y]  ");
             telemetry.addLine(" [X] OFF                [B] REVERSE");
             telemetry.addLine("      [A] ON ");
@@ -236,7 +239,10 @@ public class BiobuzzTeleMain extends OpMode{
                         currentState = robotstate.caseIntake;
                         break;
                     case shootPollen:
-                        shootPollen.execute();
+                        //shoot and hold position
+                        shootPollen.execute(defaultAdjusterPosition, currentShootVelocity);
+                        follower.setPose(start);
+                        follower.hold(start);
                         break;
                 }
             }
@@ -252,65 +258,18 @@ public class BiobuzzTeleMain extends OpMode{
             }
         }
 
-
-
-
-        //blocking from shooting
-        //driver 2
-        // up d pad block up
-        // down d pad block down
-        /*if (blocker!= null) {
-//            if (timer.milliseconds() > 500 && gamepad2.dpad_up && bangBang.getVelocity()>=(defaultShootVelocity - 30)) {
-//                blocker.setPosition(.25);
-//                timer.reset();
-//                if (timer.milliseconds() > 500) blocker.setPosition(0);
-//                //timer.reset();
-//                //if (timer.milliseconds() > 250) {
-//                  //  blocker.setPosition(.25);
-//             //   }
-//            } else if (gamepad2.dpad_down && bangBang.getVelocity()>=(defaultShootVelocity - 30))  {
-//                blocker.setPosition(0.9);
-//                follower.setPose(start);
-//                follower.hold(start);
-//            } else {
-//                blocker.setPosition(.75);
-//            }
-            if (bangBang.getVelocity()>=(defaultShootVelocity - 30) && gamepad2.dpad_up){
-               // blocker.setPosition(.0);
-            } else {
-             //   blocker.setPosition(.6);
-            }
-            telemetry.addData("topShootMover", topShootMover.getPosition());
-
-
-            telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
-            telemetry.addLine("------Shot Blocker------------");
-            telemetry.addLine("         UP - Blocker up    ");
-            telemetry.addLine("  left                  right   ");
-            telemetry.addLine("         Down - Blocker down");
-         //   telemetry.addData("Block position", blocker.getPosition());
-        }*/
-        /*if (gamepad1.x){
-            robot.blockerWheelLeft.setPower(0.5);
-            robot.blockerWheelRight.setPower(0.5);
-        }
-        if(gamepad1.rightTriggerWasReleased()){
-            robot.launchAdjuster.setPosition(nectarAdjusterPosition);
-        } else if (gamepad1.leftTriggerWasReleased()) {
-            robot.launchAdjuster.setPosition(defaultAdjusterPosition);
-        }
-        if (launchAdjuster != null){
-            telemetry.addData("launcherAdjuster", launchAdjuster.getPosition());
-        }*/
-        telemetry.addData("rightTrigger work", gamepad1.right_trigger);
-        telemetry.addData("leftTrigger work", gamepad1.left_trigger);
+        telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
+        telemetry.addLine("---------Shoot---------------");
+        telemetry.addLine("         UP - shoot    ");
+        telemetry.addLine("  left                  right   ");
+        telemetry.addLine("         Down ");
 
         telemetry.addData("robotState", currentState);
 
         telemetry.addData("Pick up motor power: ", robot.pickup.getPower());
         telemetry.addData("Spinner motor power: ", -robot.spinner.getPower());
-        telemetry.addData("Left Intake", robot.outsideInTakeLeft.getPower());
-        telemetry.addData("Right Intake", robot.outsideInTakeRight.getPower());
+        telemetry.addData("Left Intake", robot.intakeLeft.getPower());
+        telemetry.addData("Right Intake", robot.intakeRight.getPower());
         telemetry.addData("grey right", robot.blockerWheelRight.getPower());
         telemetry.addData("grey left", robot.blockerWheelLeft.getPower());
         telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());

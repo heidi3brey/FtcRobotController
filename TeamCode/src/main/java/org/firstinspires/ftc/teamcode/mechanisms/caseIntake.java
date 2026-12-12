@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-@Disabled
+
 public class caseIntake {
 
     private RobotHardware robot;
@@ -23,10 +23,12 @@ public class caseIntake {
     public void execute() {
         robot.pickup.setPower(1);
         robot.spinner.setPower(-1);
-        robot.outsideInTakeRight.setPower(0.9);
-        robot.outsideInTakeLeft.setPower(1);
+        robot.intakeRight.setPower(1);
+        robot.intakeLeft.setPower(-1);
         robot.blockerWheelLeft.setPower(0.2);
-        robot.blockerWheelRight.setPower(1.0);
+        robot.blockerWheelRight.setPower(1);//TODO program as continous
+
+        robot.launchAdjuster.setPosition(0.7);
     }
 }
 

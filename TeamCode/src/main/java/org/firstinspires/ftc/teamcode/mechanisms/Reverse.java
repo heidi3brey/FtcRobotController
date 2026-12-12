@@ -9,9 +9,10 @@ public class Reverse {
     }
 
     public void execute() {
+        //two motors and servos reverse
         robot.pickup.setPower(-0.5);
         robot.spinner.setPower(1);
-        robot.outsideInTakeRight.setPower(0);
-        robot.outsideInTakeLeft.setPower(0);
+        robot.intakeRight.setPower(-1);
+        robot.intakeLeft.setPower(1);
     }
 }

@@ -6,7 +6,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.tel
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-@Disabled
+
 
 public class offState {
 
@@ -17,12 +17,15 @@ public class offState {
     }
 
     public void execute() {
+        //motors
         robot.pickup.setPower(0);
         robot.spinner.setPower(0);
-        robot.outsideInTakeRight.setPower(0);
-        robot.outsideInTakeLeft.setPower(0);
+
+        //servos
+        robot.intakeRight.setPower(0);
+        robot.intakeLeft.setPower(0);
         robot.blockerWheelLeft.setPower(0);
         robot.blockerWheelRight.setPower(0);
-        robot.launchAdjuster.setPosition(1);
+        robot.launchAdjuster.setPosition(0.7);
     }
 }

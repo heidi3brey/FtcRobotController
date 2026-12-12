@@ -10,12 +10,14 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 public class RobotHardware {
-    public CRServo outsideInTakeLeft;
-    public CRServo outsideInTakeRight;
+    //public CRServo outsideInTakeLeft;
+    public CRServo intakeRight;
+    public CRServo intakeLeft;
+    public Servo flower;
     public DcMotorEx spinner;
     public DcMotorEx pickup;
     public DcMotorEx bangBang;
-    public CRServo flipperUpper;
+    //public CRServo flipperUpper;
     public CRServo blockerWheelLeft;
     public CRServo blockerWheelRight;
     public Servo launchAdjuster;
@@ -23,17 +25,22 @@ public class RobotHardware {
     public RobotHardware(HardwareMap hw) {
         spinner = hw.get(DcMotorEx.class, "spinner");
         pickup = hw.get(DcMotorEx.class, "pickup");
-        //outsideInTakeLeft = hw.get(CRServo.class, "leftMiniIntake");
-        outsideInTakeRight = hw.get(CRServo.class, "rightMiniIntake");
-        outsideInTakeLeft = hw.get(CRServo.class, "outsideLeft");
-        //outsideInTakeRight = hw.get(CRServo.class, "outsideRight");
 
         bangBang = hw.get(DcMotorEx.class,"shootBang");
 
-        flipperUpper = hw.get(CRServo.class,"flipperUpper");
-        blockerWheelLeft = hw.get(CRServo.class,"blockLeft");
-        blockerWheelRight = hw.get(CRServo.class,"blockRight");
-        launchAdjuster = hw.get(Servo.class,"launcherAdjuster");
+        //outsideInTakeLeft = hw.get(CRServo.class, "leftMiniIntake");
+        //outsideInTakeRight = hw.get(CRServo.class, "rightMiniIntake");
+        intakeLeft = hw.get(CRServo.class, "intakeLeft");//ch 5
+        intakeRight = hw.get(CRServo.class, "intakeRight"); //eh 3
+
+        //flower
+        flower = hw.get(Servo.class, "flower"); //eh 4
+
+        //flipperUpper = hw.get(CRServo.class,"flipperUpper");
+        blockerWheelLeft = hw.get(CRServo.class,"blockLeft"); //eh 2
+        blockerWheelRight = hw.get(CRServo.class,"blockRight"); //eh 0
+
+        launchAdjuster = hw.get(Servo.class,"launcherAdjuster"); //eh 1
         //topShootMover = hw.get(Servo.class,"topShootMover");
     }
     /*public RobotHardware(HardwareMap hw){
