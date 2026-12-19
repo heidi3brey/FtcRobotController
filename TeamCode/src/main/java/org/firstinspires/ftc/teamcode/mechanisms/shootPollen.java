@@ -13,7 +13,7 @@ public class shootPollen {
         //do we want a check to have velocity of shoot motor before shooting?
         robot.bangBang.setVelocity(sv);
         robot.pickup.setPower(1);
-        //robot.spinner.setPower(-1);
+        robot.spinner.setPower(1);
         //robot.pusheruper.setPosition(1);
         robot.swatter.setVelocity(-900);
         //if (Math.abs(robot.bangBang.getVelocity()) >= Math.abs(sv) - 30){

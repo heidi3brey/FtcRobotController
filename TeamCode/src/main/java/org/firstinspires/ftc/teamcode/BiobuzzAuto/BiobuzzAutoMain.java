@@ -84,6 +84,10 @@ public class BiobuzzAutoMain extends LinearOpMode {
                         robotPath = "superauto";
                         break;
 
+                    case "superauto":
+                        robotPath = "yellow";
+                        break;
+
                     default:
                         robotPath = "yellow";
                         break;

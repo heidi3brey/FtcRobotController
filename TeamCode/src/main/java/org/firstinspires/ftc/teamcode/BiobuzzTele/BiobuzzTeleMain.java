@@ -52,7 +52,7 @@ public class BiobuzzTeleMain extends OpMode{
 
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
-    public double defaultShootVelocity = -950;
+    public double defaultShootVelocity = -1100;
     public double currentShootVelocity = defaultShootVelocity;
     public double defaultAdjusterPosition = 0.38;
     public double currentAdjust = defaultAdjusterPosition;
@@ -210,7 +210,7 @@ public class BiobuzzTeleMain extends OpMode{
         if (robot.bangBang!= null) {
             if (gamepad1.leftTriggerWasReleased()) {
                 //shootbang shooting moter
-                robot.bangBang.setVelocity(defaultShootVelocity);
+                robot.bangBang.setVelocity(currentShootVelocity);
             } else if (gamepad1.rightTriggerWasReleased()) {
                 robot.bangBang.setVelocity(0);
             } else if (gamepad1.rightBumperWasReleased()) {
@@ -227,11 +227,11 @@ public class BiobuzzTeleMain extends OpMode{
 
         if (gamepad2.rightBumperWasReleased() ) {
             //decrease shoot speed
-            currentAdjust = currentAdjust + .05;
+            robot.flower.setPosition( robot.flower.getPosition() + .01);
 
         } else if (gamepad2.leftBumperWasReleased() ) {
             //increase shoot speed
-            currentAdjust = currentAdjust - 5;
+            robot.flower.setPosition( robot.flower.getPosition() - .01);
 
         }
 
@@ -250,6 +250,9 @@ public class BiobuzzTeleMain extends OpMode{
             if (gamepad1.b || gamepad2.b){
                 reverseState.execute();
                 currentState = robotstate.reverseState;
+            } else if (gamepad2.dpad_up) {
+                shootPollen.execute(currentAdjust, currentShootVelocity);
+                currentState = robotstate.shootPollen;
             } else {
                 switch (currentState) {
                     case caseIntake:
@@ -262,11 +265,7 @@ public class BiobuzzTeleMain extends OpMode{
                         currentState = robotstate.caseIntake;
                         break;
                     case shootPollen:
-                        //shoot and hold position
-                        shootPollen.execute(currentAdjust, currentShootVelocity);
-                        //keep robot spot
-                       // follower.setPose(start);
-                        //follower.hold(start);
+                        currentState = robotstate.caseIntake;
                         break;
                     case shootNector:
                         shootNector.execute(currentAdjust, currentShootVelocity);
@@ -310,6 +309,7 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
         telemetry.addData("current shoot speed", currentShootVelocity);
         telemetry.addData("currentAdjuster", currentAdjust);
+        telemetry.addData("blocker swatter velocity",robot.swatter.getVelocity());
         telemetry.update();
     }
 }
