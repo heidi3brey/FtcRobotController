@@ -19,7 +19,7 @@ public class shootNector {
         //if (Math.abs(robot.bangBang.getVelocity()) >= Math.abs(sv) - 30){
         if(robot.bangBang.getVelocity()>=(sv - 30)){
             robot.blockerWheelLeft.setPower(-1);
-            robot.blockerWheelRight.setPower(1);
+            //robot.blockerWheelRight.setPower(1);
             robot.launchAdjuster.setPosition(la);
         }
 

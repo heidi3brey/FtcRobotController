@@ -21,8 +21,9 @@ public class RobotHardware {
     //public CRServo flipperUpper;
     public DcMotorEx swatter;
     public CRServo blockerWheelLeft;
-    public CRServo blockerWheelRight;
+    //public CRServo blockerWheelRight;
     public Servo launchAdjuster;
+    public CRServo shootAdjuster;
     //public Servo topShootMover;
     public RobotHardware(HardwareMap hw) {
         spinner = hw.get(DcMotorEx.class, "spinner");
@@ -41,9 +42,10 @@ public class RobotHardware {
 
         //flipperUpper = hw.get(CRServo.class,"flipperUpper");
         blockerWheelLeft = hw.get(CRServo.class,"blockLeft"); //eh 2
-        blockerWheelRight = hw.get(CRServo.class,"blockRight"); //eh 0
+        //blockerWheelRight = hw.get(CRServo.class,"blockRight"); //eh 0
 
         launchAdjuster = hw.get(Servo.class,"launcherAdjuster"); //eh 1
+        shootAdjuster = hw.get(CRServo.class, "shootAdjuster");
         //topShootMover = hw.get(Servo.class,"topShootMover");
     }
     /*public RobotHardware(HardwareMap hw){

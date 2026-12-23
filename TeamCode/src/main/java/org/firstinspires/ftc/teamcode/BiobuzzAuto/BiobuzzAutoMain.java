@@ -13,6 +13,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
+import org.firstinspires.ftc.teamcode.mechanisms.armFlipper;
+import org.firstinspires.ftc.teamcode.mechanisms.caseIntake;
 import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -27,6 +29,12 @@ public class BiobuzzAutoMain extends LinearOpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
     private RobotHardware robot;
     private shootPollen shootPollen;
+    private caseIntake caseIntake;
+    private armFlipper armFlipper;
+
+    public double defaultShootVelocity = -900;
+    public double currentShootVelocity = defaultShootVelocity;
+    public double defaultShootAdjuster=-1;
 
     private static final Pose start =
             new Pose(60, 8, Math.toRadians(90));
@@ -46,6 +54,8 @@ public class BiobuzzAutoMain extends LinearOpMode {
 
     public void runOpMode(){
         robot = new RobotHardware(hardwareMap);
+        caseIntake = new caseIntake(robot);
+        armFlipper = new armFlipper(robot);
         shootPollen = new shootPollen(robot);
         follower = new com.pedropathing.follower.Follower(
                 new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
@@ -112,7 +122,11 @@ public class BiobuzzAutoMain extends LinearOpMode {
         if (robotPath.equals("yellow")) {
             follower.setPose(start);
             //shoot wait 5 sec
+            armFlipper.stop();
+            caseIntake.execute();
             shootPollen.start(0.38, -950);
+            sleep(3000);
+            shootPollen.executeAuto(defaultShootAdjuster,currentShootVelocity);
             sleep(5000);
             shootPollen.stop(true);
             follower.follow(path1());

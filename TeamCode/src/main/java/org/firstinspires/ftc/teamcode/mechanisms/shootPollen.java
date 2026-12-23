@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
+import static java.lang.Math.abs;
+
 public class shootPollen {
     private RobotHardware robot;
     public shootPollen(RobotHardware robot){
@@ -16,11 +18,30 @@ public class shootPollen {
         robot.spinner.setPower(1);
         //robot.pusheruper.setPosition(1);
         robot.swatter.setVelocity(-900);
+        robot.shootAdjuster.setPower(la);
+        robot.blockerWheelLeft.setPower(-0.6);
         //if (Math.abs(robot.bangBang.getVelocity()) >= Math.abs(sv) - 30){
-        if(robot.bangBang.getVelocity()>=(sv - 30)){
-            robot.blockerWheelLeft.setPower(-1);
-            robot.blockerWheelRight.setPower(1);
-            robot.launchAdjuster.setPosition(la);
+        if(robot.bangBang.getVelocity()>=abs((sv - 30))){
+            robot.blockerWheelLeft.setPower(-0.6);
+            //robot.blockerWheelRight.setPower(1);
+         //  robot.launchAdjuster.setPosition(la);
+        }
+
+    }
+    public void executeAuto(double la, double sv) {
+        //do we want a check to have velocity of shoot motor before shooting?
+        robot.bangBang.setVelocity(sv);
+        robot.pickup.setPower(0.5);
+        robot.spinner.setPower(0.5);
+        //robot.pusheruper.setPosition(1);
+        robot.swatter.setVelocity(-900);
+        robot.shootAdjuster.setPower(la+200);
+        robot.blockerWheelLeft.setPower(-0.6);
+        //if (Math.abs(robot.bangBang.getVelocity()) >= Math.abs(sv) - 30){
+        if(robot.bangBang.getVelocity()>=abs((sv - 30))){
+            robot.blockerWheelLeft.setPower(-0.6);
+            //robot.blockerWheelRight.setPower(1);
+            //  robot.launchAdjuster.setPosition(la);
         }
 
     }
@@ -33,7 +54,7 @@ public class shootPollen {
          robot.pickup.setPower(0);
          robot.spinner.setPower(0);
 
-         robot.blockerWheelRight.setPower(0);
+         //robot.blockerWheelRight.setPower(0);
          robot.blockerWheelLeft.setPower(0);
 
          if (semiStop){

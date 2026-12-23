@@ -25,7 +25,7 @@ public class offState {
         robot.intakeRight.setPower(0);
         robot.intakeLeft.setPower(0);
         robot.blockerWheelLeft.setPower(0);
-        robot.blockerWheelRight.setPower(0);
+        //robot.blockerWheelRight.setPower(0);
         robot.launchAdjuster.setPosition(0.7);
     }
 }

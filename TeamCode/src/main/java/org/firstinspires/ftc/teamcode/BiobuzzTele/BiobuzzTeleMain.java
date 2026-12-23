@@ -56,6 +56,7 @@ public class BiobuzzTeleMain extends OpMode{
     public double currentShootVelocity = defaultShootVelocity;
     public double defaultAdjusterPosition = 0.38;
     public double currentAdjust = defaultAdjusterPosition;
+    public double defaultShootAdjuster = -1;
     public double nectarAdjusterPosition = 0.6;
     private ElapsedTime timer = new ElapsedTime();
 
@@ -227,12 +228,13 @@ public class BiobuzzTeleMain extends OpMode{
 
         if (gamepad2.rightBumperWasReleased() ) {
             //decrease shoot speed
-            robot.flower.setPosition( robot.flower.getPosition() + .01);
+            //robot.flower.setPosition( robot.flower.getPosition() + .01);
+            robot.shootAdjuster.setPower(1);
 
         } else if (gamepad2.leftBumperWasReleased() ) {
             //increase shoot speed
-            robot.flower.setPosition( robot.flower.getPosition() - .01);
-
+            //robot.flower.setPosition( robot.flower.getPosition() - .01);
+            robot.shootAdjuster.setPower(-1);
         }
 
 
@@ -251,7 +253,7 @@ public class BiobuzzTeleMain extends OpMode{
                 reverseState.execute();
                 currentState = robotstate.reverseState;
             } else if (gamepad2.dpad_up) {
-                shootPollen.execute(currentAdjust, currentShootVelocity);
+                shootPollen.execute(defaultShootAdjuster, currentShootVelocity);
                 currentState = robotstate.shootPollen;
             } else {
                 switch (currentState) {
@@ -304,9 +306,10 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("Spinner motor power: ", -robot.spinner.getPower());
         telemetry.addData("Left Intake", robot.intakeLeft.getPower());
         telemetry.addData("Right Intake", robot.intakeRight.getPower());
-        telemetry.addData("grey right", robot.blockerWheelRight.getPower());
+        //telemetry.addData("grey right", robot.blockerWheelRight.getPower());
         telemetry.addData("grey left", robot.blockerWheelLeft.getPower());
-        telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
+        //telemetry.addData("launch adjuster", robot.launchAdjuster.getPosition());
+        telemetry.addData("shoot adjuster", robot.shootAdjuster.getPower());
         telemetry.addData("current shoot speed", currentShootVelocity);
         telemetry.addData("currentAdjuster", currentAdjust);
         telemetry.addData("blocker swatter velocity",robot.swatter.getVelocity());
