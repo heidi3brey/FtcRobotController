@@ -18,6 +18,11 @@ import org.firstinspires.ftc.teamcode.mechanisms.shootNector;
 import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
+//BiobuzzTeleMain
+//
+//Controls the requested shooter velocity.
+//Starts and stops feeding with D-pad UP.
+//Displays shooter telemetry.
 @TeleOp(name="BiobuzzTeleMain")
 public class BiobuzzTeleMain extends OpMode{
     // --------------------------

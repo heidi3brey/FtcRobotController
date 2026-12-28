@@ -52,6 +52,11 @@ public class BiobuzzAutoMain extends LinearOpMode {
 
     private Follower follower;
 
+    //BiobuzzAutoMain
+    //
+    //Requests three shots.
+    //Calls shootPollen.update() continuously.
+    //Continues driving when the shooting sequence finishes.
     public void runOpMode(){
         robot = new RobotHardware(hardwareMap);
         caseIntake = new caseIntake(robot);

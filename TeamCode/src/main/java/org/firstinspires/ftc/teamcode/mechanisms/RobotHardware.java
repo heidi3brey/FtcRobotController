@@ -9,6 +9,11 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+//RobotHardware
+//
+//Initializes motors and servos.
+//Configures shooter motor run mode.
+//Eventually holds tuned PIDF settings.
 public class RobotHardware {
     //public CRServo outsideInTakeLeft;
     public CRServo intakeRight;
