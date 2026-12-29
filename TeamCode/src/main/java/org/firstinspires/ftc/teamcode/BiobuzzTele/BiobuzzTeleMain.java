@@ -30,7 +30,7 @@ public class BiobuzzTeleMain extends OpMode{
     // --------------------------
     private static final double RED_BASKET_X = 48.0;
     private static final double RED_BASKET_Y = 48.0;
-
+    private boolean wasShooting = false;
     private static final double BLUE_BASKET_X = -48.0;
     private static final double BLUE_BASKET_Y = 48.0;
     private Follower follower;
@@ -258,7 +258,18 @@ public class BiobuzzTeleMain extends OpMode{
                 reverseState.execute();
                 currentState = robotstate.reverseState;
             } else if (gamepad2.dpad_up) {
-                shootPollen.execute(defaultShootAdjuster, currentShootVelocity);
+               // shootPollen.execute(defaultShootAdjuster, currentShootVelocity);
+                boolean shooting = gamepad2.dpad_up;
+                if (shooting && !wasShooting) {
+                    shootPollen.startShooting(currentShootVelocity);
+                    // Call prepareFeeder() here if needed by the mechanism.
+                }
+                if (shooting) {
+                    shootPollen.update();
+                } else if (wasShooting) {
+                    shootPollen.stopShooting(false);
+                }
+                wasShooting = shooting;
                 currentState = robotstate.shootPollen;
             } else {
                 switch (currentState) {
@@ -318,6 +329,10 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("current shoot speed", currentShootVelocity);
         telemetry.addData("currentAdjuster", currentAdjust);
         telemetry.addData("blocker swatter velocity",robot.swatter.getVelocity());
+        telemetry.addData("Shooter state", shootPollen.getState());
+        telemetry.addData("Shooter target", shootPollen.getTargetVelocity());
+        telemetry.addData("Shooter actual", robot.bangBang.getVelocity());
+        telemetry.addData("Shooter ready", shootPollen.isShooterAtSpeed());
         telemetry.update();
     }
 }
