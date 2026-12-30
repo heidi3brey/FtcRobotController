@@ -28,7 +28,7 @@ public class HardwareTest extends OpMode {
     private static final double POSITION_MAX = 1.0;
 
     private final String[] names = {
-        "spinner", "pickup", "shootBang", "swatter",
+        "spinner", "pickup", "shootBang",
         "intakeLeft", "intakeRight", "blockLeft", "shootAdjuster",
         "flower", "launcherAdjuster"
     };
@@ -44,9 +44,9 @@ public class HardwareTest extends OpMode {
 
     @Override public void init() {
         robot = new RobotHardware(hardwareMap);
-        motors = new DcMotorEx[] {robot.spinner, robot.pickup, robot.bangBang, robot.swatter};
+        motors = new DcMotorEx[] {robot.spinner, robot.pickup,robot.blockerWheelLeft, robot.bangBang, robot.swatter};
         crServos = new CRServo[] {robot.intakeLeft, robot.intakeRight,
-                                 robot.blockerWheelLeft, robot.shootAdjuster};
+                                  robot.shootAdjuster};
         positionServos = new Servo[] {robot.flower, robot.launchAdjuster};
         for (int i = 0; i < testPower.length; i++) testPower[i] = FALLBACK_POWER;
         testPower[2] = Math.abs(SHOOTER_DEFAULT_POWER);

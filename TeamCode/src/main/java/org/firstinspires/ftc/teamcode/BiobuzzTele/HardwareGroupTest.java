@@ -15,6 +15,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
  * Position servos move in 0.02 steps on A/B taps.
  * CAUTION: simultaneous mechanisms can collide. Test with robot secured.
  */
+
 @TeleOp(name = "HardwareGroupTest", group = "Diagnostics")
 public class HardwareGroupTest extends OpMode {
     private static final double DEFAULT_POWER = 0.20;
@@ -44,9 +45,9 @@ public class HardwareGroupTest extends OpMode {
 
     @Override public void init() {
         robot = new RobotHardware(hardwareMap);
-        motors = new DcMotorEx[] {robot.spinner, robot.pickup, robot.bangBang, robot.swatter};
+        motors = new DcMotorEx[] {robot.spinner, robot.pickup,robot.blockerWheelLeft, robot.bangBang, robot.swatter};
         crServos = new CRServo[] {robot.intakeLeft, robot.intakeRight,
-                robot.blockerWheelLeft, robot.shootAdjuster};
+                 robot.shootAdjuster};
         servos = new Servo[] {robot.flower, robot.launchAdjuster};
         for (int i = 0; i < levels.length; i++) levels[i] = DEFAULT_POWER;
         levels[2] = Math.abs(SHOOTER_POWER_REFERENCE);
