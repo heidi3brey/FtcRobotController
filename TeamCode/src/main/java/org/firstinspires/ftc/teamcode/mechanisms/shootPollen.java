@@ -105,9 +105,7 @@ public class shootPollen {
     public void stopShooting(boolean stopMotor) {
         shootState = ShootState.IDLE;
         robot.blockerWheelLeft.setPower(0);
-        robot.pickup.setPower(0);
-        robot.spinner.setPower(0);
-        robot.swatter.setVelocity(0);
+
         if (stopMotor) robot.bangBang.setVelocity(0);
     }
     public void update() {
@@ -118,7 +116,7 @@ public class shootPollen {
                 break;
             case SPINUP:
                 robot.blockerWheelLeft.setPower(0);
-                if (atSpeed) {
+                if (atSpeed && stateTimer.seconds() >=2.0) {
                     stableTimer.reset();
                     shootState = ShootState.READY;
                 }

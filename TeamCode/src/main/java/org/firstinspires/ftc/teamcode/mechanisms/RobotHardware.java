@@ -6,6 +6,7 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.tel
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -33,7 +34,7 @@ public class RobotHardware {
     public RobotHardware(HardwareMap hw) {
         spinner = hw.get(DcMotorEx.class, "spinner");
         pickup = hw.get(DcMotorEx.class, "pickup");
-
+        pickup.setDirection(DcMotor.Direction.REVERSE);
         bangBang = hw.get(DcMotorEx.class,"shootBang");
         swatter = hw.get(DcMotorEx.class,"swatter");
         //outsideInTakeLeft = hw.get(CRServo.class, "leftMiniIntake");

@@ -11,6 +11,7 @@ import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
 import org.firstinspires.ftc.teamcode.mechanisms.armFlipper;
@@ -129,11 +130,18 @@ public class BiobuzzAutoMain extends LinearOpMode {
             //shoot wait 5 sec
             armFlipper.stop();
             caseIntake.execute();
-            shootPollen.start(0.38, -950);
-            sleep(3000);
-            shootPollen.executeAuto(defaultShootAdjuster,currentShootVelocity);
-            sleep(5000);
-            shootPollen.stop(true);
+            shootPollen.startShooting(currentShootVelocity);
+            ElapsedTime shootTimer = new ElapsedTime();
+            //shootPollen.executeAuto(defaultShootAdjuster,currentShootVelocity);
+            //sleep(5000);
+            //shootPollen.stop(true);
+            while (opModeIsActive()
+                && shootTimer.seconds() < 5.0){
+                shootPollen.update();
+                //telemetry.addDate("Shooter State", shootPollen.getState());
+                idle();
+            }
+            shootPollen.stopShooting(true);
             follower.follow(path1());
             while (opModeIsActive() && follower.isBusy()) {
                 follower.update();

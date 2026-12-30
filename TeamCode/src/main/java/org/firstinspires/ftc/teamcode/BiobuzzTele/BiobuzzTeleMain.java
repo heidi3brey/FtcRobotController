@@ -57,7 +57,8 @@ public class BiobuzzTeleMain extends OpMode{
 
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
-    public double defaultShootVelocity = -1100;
+    public double defaultShootVelocity = -900;
+    public double backSpinMoter = defaultShootVelocity / 2;
     public double currentShootVelocity = defaultShootVelocity;
     public double defaultAdjusterPosition = 0.38;
     public double currentAdjust = defaultAdjusterPosition;
@@ -259,17 +260,7 @@ public class BiobuzzTeleMain extends OpMode{
                 currentState = robotstate.reverseState;
             } else if (gamepad2.dpad_up) {
                // shootPollen.execute(defaultShootAdjuster, currentShootVelocity);
-                boolean shooting = gamepad2.dpad_up;
-                if (shooting && !wasShooting) {
-                    shootPollen.startShooting(currentShootVelocity);
-                    // Call prepareFeeder() here if needed by the mechanism.
-                }
-                if (shooting) {
-                    shootPollen.update();
-                } else if (wasShooting) {
-                    shootPollen.stopShooting(false);
-                }
-                wasShooting = shooting;
+
                 currentState = robotstate.shootPollen;
             } else {
                 switch (currentState) {
@@ -309,7 +300,19 @@ public class BiobuzzTeleMain extends OpMode{
                 currentState = robotstate.shootPollen;
             }
         }
-
+        //this is the shooter contol
+        boolean shooting = gamepad2.dpad_up;
+        if (shooting && !wasShooting) {
+            shootPollen.startShooting(currentShootVelocity);
+            // Call prepareFeeder() here if needed by the mechanism.
+        }
+        if (shooting) {
+            robot.pickup.setVelocity(backSpinMoter);
+            shootPollen.update();
+        } else if (wasShooting) {
+            shootPollen.stopShooting(false);
+        }
+        wasShooting = shooting;
         telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
         telemetry.addLine("---------Shoot---------------");
         telemetry.addLine("         UP - shoot    ");
