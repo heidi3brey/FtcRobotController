@@ -28,8 +28,8 @@ public class HardwareTest extends OpMode {
     private static final double POSITION_MAX = 1.0;
 
     private final String[] names = {
-        "spinner", "pickup", "shootBang",
-        "intakeLeft", "intakeRight", "blockLeft", "shootAdjuster",
+        "spinner", "pickup", "shootBang","blockLeft",
+        "intakeLeft", "intakeRight" , "shootAdjuster",
         "flower", "launcherAdjuster"
     };
     private RobotHardware robot;
@@ -37,14 +37,14 @@ public class HardwareTest extends OpMode {
     private CRServo[] crServos;
     private Servo[] positionServos;
     private int selected = 0;
-    private double[] testPower = new double[10];
+    private double[] testPower = new double[9];
     private boolean lastUp, lastDown, lastLeft, lastRight, lastA, lastB, lastX;
     private boolean emergencyStop = false;
     private boolean requireRelease = true;
 
     @Override public void init() {
         robot = new RobotHardware(hardwareMap);
-        motors = new DcMotorEx[] {robot.spinner, robot.pickup,robot.blockerWheelLeft, robot.bangBang, robot.swatter};
+        motors = new DcMotorEx[] {robot.spinner, robot.pickup,robot.bangBang, robot.blockerWheelLeft};
         crServos = new CRServo[] {robot.intakeLeft, robot.intakeRight,
                                   robot.shootAdjuster};
         positionServos = new Servo[] {robot.flower, robot.launchAdjuster};
@@ -117,7 +117,7 @@ public class HardwareTest extends OpMode {
             telemetry.addData("Actual velocity (ticks/s)", "%.1f", velocity);
             telemetry.addData("Encoder sign", velocity > 1 ? "POSITIVE" : velocity < -1 ? "NEGATIVE" : "STILL/NEAR ZERO");
             telemetry.addLine("Encoder sign is NOT proof of physical direction.");
-        } else if (selected < 8) {
+        } else if (selected < 7) {
             CRServo servo = crServos[selected - 4];
             // A follows the configured negative default for shootAdjuster.
             double sign = selected == 7 ? -1 : 1;
@@ -127,7 +127,7 @@ public class HardwareTest extends OpMode {
             telemetry.addData("Commanded/reported power", "%.2f", servo.getPower());
             telemetry.addLine("CR servos do not report encoder velocity/position.");
         } else {
-            Servo servo = positionServos[selected - 8];
+            Servo servo = positionServos[selected -7];
             // Edge-triggered steps: no continuous movement while holding button.
             if (allowRun && a && !lastA && !b)
                 servo.setPosition(clamp(servo.getPosition() + POSITION_STEP, POSITION_MIN, POSITION_MAX));

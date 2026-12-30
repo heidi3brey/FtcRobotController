@@ -131,12 +131,14 @@ public class shootPollen {
                 }
                 break;
             case FEEDING:
-                robot.blockerWheelLeft.setPower(BLOCKER_POWER);
-                if (stateTimer.seconds() >= FEED_TIME) {
+                if (stateTimer.seconds() < FEED_TIME) {
+                    robot.blockerWheelLeft.setPower(BLOCKER_POWER);
+                } else {
                     robot.blockerWheelLeft.setPower(0);
                     stateTimer.reset();
                     shootState = ShootState.RECOVERING;
                 }
+
                 break;
             case RECOVERING:
                 robot.blockerWheelLeft.setPower(0);

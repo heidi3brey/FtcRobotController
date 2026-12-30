@@ -58,7 +58,7 @@ public class BiobuzzTeleMain extends OpMode{
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
     public double defaultShootVelocity = -900;
-    public double backSpinMoter = defaultShootVelocity / 2;
+    public double backSpinMoter = 0.8;
     public double currentShootVelocity = defaultShootVelocity;
     public double defaultAdjusterPosition = 0.38;
     public double currentAdjust = defaultAdjusterPosition;
@@ -307,10 +307,14 @@ public class BiobuzzTeleMain extends OpMode{
             // Call prepareFeeder() here if needed by the mechanism.
         }
         if (shooting) {
-            robot.pickup.setVelocity(backSpinMoter);
+            robot.pickup.setVelocity(currentShootVelocity * backSpinMoter);
             shootPollen.update();
-        } else if (wasShooting) {
-            shootPollen.stopShooting(false);
+        } else{
+            if (wasShooting) {
+                shootPollen.stopShooting(false);
+            }
+            robot.pickup.setPower(0);
+            robot.blockerWheelLeft.setPower(0);
         }
         wasShooting = shooting;
         telemetry.addLine("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~");
@@ -331,11 +335,17 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("shoot adjuster", robot.shootAdjuster.getPower());
         telemetry.addData("current shoot speed", currentShootVelocity);
         telemetry.addData("currentAdjuster", currentAdjust);
-        telemetry.addData("blocker swatter velocity",robot.swatter.getVelocity());
+       // telemetry.addData("blocker swatter velocity",robot.swatter.getVelocity());
         telemetry.addData("Shooter state", shootPollen.getState());
         telemetry.addData("Shooter target", shootPollen.getTargetVelocity());
         telemetry.addData("Shooter actual", robot.bangBang.getVelocity());
         telemetry.addData("Shooter ready", shootPollen.isShooterAtSpeed());
+        telemetry.addData("Shoot requested", gamepad2.dpad_up);
+        telemetry.addData("Backspin target", gamepad2.dpad_up
+                ? currentShootVelocity * backSpinMoter : 0);
+        telemetry.addData("Backspin actual ticks/s", robot.pickup.getVelocity());
+        telemetry.addData("Blocker commanded power", robot.blockerWheelLeft.getPower());
+        telemetry.addData("Feed state", shootPollen.getState());
         telemetry.update();
     }
 }
