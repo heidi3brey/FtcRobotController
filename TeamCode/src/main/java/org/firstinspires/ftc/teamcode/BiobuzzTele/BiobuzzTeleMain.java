@@ -33,6 +33,7 @@ public class BiobuzzTeleMain extends OpMode{
     private boolean wasShooting = false;
     private static final double BLUE_BASKET_X = -48.0;
     private static final double BLUE_BASKET_Y = 48.0;
+    public double backSpinStep = 0.02;
     private Follower follower;
     private Limelight3A limelight;
     private String alliance = "unknown";
@@ -57,8 +58,8 @@ public class BiobuzzTeleMain extends OpMode{
 
     public String fieldOrBot="field";
     public double defaultShootPower = -0.85;
-    public double defaultShootVelocity = -900;
-    public double backSpinMoter = 0.8;
+    public double defaultShootVelocity = -700;
+    public double backSpinMoter = 0.4;
     public double currentShootVelocity = defaultShootVelocity;
     public double defaultAdjusterPosition = 0.38;
     public double currentAdjust = defaultAdjusterPosition;
@@ -235,14 +236,16 @@ public class BiobuzzTeleMain extends OpMode{
         if (gamepad2.rightBumperWasReleased() ) {
             //decrease shoot speed
             //robot.flower.setPosition( robot.flower.getPosition() + .01);
-            robot.shootAdjuster.setPower(1);
+          //  robot.shootAdjuster.setPower(1);
+            backSpinMoter -= backSpinStep;
 
         } else if (gamepad2.leftBumperWasReleased() ) {
             //increase shoot speed
             //robot.flower.setPosition( robot.flower.getPosition() - .01);
-            robot.shootAdjuster.setPower(-1);
+            //robot.shootAdjuster.setPower(-1);
+            backSpinMoter += backSpinStep;
         }
-
+        backSpinMoter = Math.max(0.0, Math.min(1.0, backSpinMoter));
 
         if (robot.bangBang!= null) {
             telemetry.addData("Shoot Speed ", -robot.bangBang.getPower());
@@ -307,7 +310,7 @@ public class BiobuzzTeleMain extends OpMode{
             // Call prepareFeeder() here if needed by the mechanism.
         }
         if (shooting) {
-            robot.pickup.setVelocity(currentShootVelocity * backSpinMoter);
+            robot.pickup.setVelocity(-(currentShootVelocity * backSpinMoter));
             shootPollen.update();
         } else{
             if (wasShooting) {
@@ -346,6 +349,7 @@ public class BiobuzzTeleMain extends OpMode{
         telemetry.addData("Backspin actual ticks/s", robot.pickup.getVelocity());
         telemetry.addData("Blocker commanded power", robot.blockerWheelLeft.getPower());
         telemetry.addData("Feed state", shootPollen.getState());
+        telemetry.addData("Backspin ratio", backSpinMoter);
         telemetry.update();
     }
 }
