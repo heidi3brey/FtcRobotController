@@ -16,6 +16,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
 import org.firstinspires.ftc.teamcode.mechanisms.armFlipper;
 import org.firstinspires.ftc.teamcode.mechanisms.caseIntake;
+import org.firstinspires.ftc.teamcode.mechanisms.offState;
 import org.firstinspires.ftc.teamcode.mechanisms.shootPollen;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
@@ -32,17 +33,19 @@ public class BiobuzzAutoMain extends LinearOpMode {
     private shootPollen shootPollen;
     private caseIntake caseIntake;
     private armFlipper armFlipper;
+    private offState offState;
 
     public double defaultShootVelocity = -900;
     public double currentShootVelocity = defaultShootVelocity;
+    public  double backspinRatio = 0.4;
     public double defaultShootAdjuster=-1;
 
     private static final Pose start =
             new Pose(60, 8, Math.toRadians(90));
     private final Pose point1 = poseFactory.of(60,120 , 90);
     private final Pose point2 = poseFactory.of(16, 120, 90);
-    private final Pose greenStart = poseFactory.of(8.49, 133.44, 90);
-    private final Pose greenEnd = poseFactory.of(8.5, 143.5, 90);
+    private final Pose greenStart = poseFactory.of(8.49, 133.44, 0);
+    private final Pose greenEnd = poseFactory.of(8.5, 123.5, 0);
     private  final  Pose offwallstart = poseFactory.of(0,0,90);
 
     private  final  Pose offwallend = poseFactory.of(5,5,90);
@@ -62,6 +65,7 @@ public class BiobuzzAutoMain extends LinearOpMode {
         robot = new RobotHardware(hardwareMap);
         caseIntake = new caseIntake(robot);
         armFlipper = new armFlipper(robot);
+        offState = new offState(robot);
         shootPollen = new shootPollen(robot);
         follower = new com.pedropathing.follower.Follower(
                 new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
@@ -126,39 +130,7 @@ public class BiobuzzAutoMain extends LinearOpMode {
 
         // Execute the first path and wait for it to finish
         if (robotPath.equals("yellow")) {
-            follower.setPose(start);
-            //shoot wait 5 sec
-            armFlipper.stop();
-            caseIntake.execute();
-            shootPollen.startShooting(currentShootVelocity);
-            ElapsedTime shootTimer = new ElapsedTime();
-            //shootPollen.executeAuto(defaultShootAdjuster,currentShootVelocity);
-            //sleep(5000);
-            //shootPollen.stop(true);
-            while (opModeIsActive()
-                && shootTimer.seconds() < 5.0){
-                shootPollen.update();
-                //telemetry.addDate("Shooter State", shootPollen.getState());
-                idle();
-            }
-            shootPollen.stopShooting(true);
-            follower.follow(path1());
-            while (opModeIsActive() && follower.isBusy()) {
-                follower.update();
-                telemetryDebug(); // adds real-time debugging updates here
-            }
-            // Execute the second path and wait for it to finish
-            follower.follow(path2());
-            while (opModeIsActive() && follower.isBusy()) {
-                follower.update();
-                telemetryDebug(); // adds real-time debugging updates here
-                shootPollen.stop(false);
-            }
-            while (opModeIsActive()) {
-                follower.update();
-                telemetryDebug(); // adds real-time debugging updates here
-
-            }
+            runYellow();
         } else if (robotPath.equals("green")) {
             follower.setPose(greenStart);
            /* telemetry.addData(
@@ -252,6 +224,55 @@ public class BiobuzzAutoMain extends LinearOpMode {
 
         telemetry.addLine("Pose saved for TeleOp");
         telemetry.update();
+    }
+    private void shootForFiveSeconds() {
+        armFlipper.stop();
+        caseIntake.execute(); // Already runs spinner and both intakes
+
+        // Same pickup/backspin command used in TeleOp.
+        // With -700 and 0.40, target is +280 ticks/sec.
+        robot.pickup.setVelocity(-(currentShootVelocity * backspinRatio));
+        shootPollen.startShooting(currentShootVelocity);
+
+        ElapsedTime shootTimer = new ElapsedTime();
+        while (opModeIsActive() && shootTimer.seconds() < 10.000001) {
+            shootPollen.update();
+            follower.update();
+            telemetry.addData("Step", "Shooting");
+            telemetry.addData("Shooter state", shootPollen.getState());
+            telemetry.addData("Actual speed", robot.bangBang.getVelocity());
+            telemetry.update();
+            idle();
+        }
+
+        // Stop the main shooter, then turn off feeding/intake mechanisms.
+        shootPollen.stopShooting(true);
+        offState.execute();
+    }
+    private void runYellow() {
+        follower.setPose(start);
+
+        shootForFiveSeconds();
+        if (!opModeIsActive()) return;
+
+        follower.follow(path1());
+        while (opModeIsActive() && follower.isBusy()) {
+            follower.update();
+            telemetryDebug();
+            idle();
+        }
+        if (!opModeIsActive()) return;
+
+        follower.follow(path2());
+        while (opModeIsActive() && follower.isBusy()) {
+            follower.update();
+            telemetryDebug();
+            idle();
+        }
+
+        // Save the actual ending pose when Yellow finishes.
+        AutoState.lastPose = follower.pose();
+        AutoState.alliance = alliance;
     }
     public Path path1() {
         return line(start, point1).constant(point1);//.facingPoint(point1);

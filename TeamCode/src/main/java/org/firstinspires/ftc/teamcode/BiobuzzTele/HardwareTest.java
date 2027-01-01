@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.BiobuzzTele;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -15,6 +16,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
  * Tap A/B: move positional servo by 0.02; X: stop powered devices.
  * No device runs just because it is selected.
  */
+@Disabled
 @TeleOp(name = "HardwareTest", group = "Diagnostics")
 public class HardwareTest extends OpMode {
     private static final double FALLBACK_POWER = 0.20;

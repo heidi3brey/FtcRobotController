@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.BiobuzzTele;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -15,6 +16,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
  * Position servos move in 0.02 steps on A/B taps.
  * CAUTION: simultaneous mechanisms can collide. Test with robot secured.
  */
+@Disabled
 
 @TeleOp(name = "HardwareGroupTest", group = "Diagnostics")
 public class HardwareGroupTest extends OpMode {
