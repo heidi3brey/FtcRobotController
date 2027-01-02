@@ -24,7 +24,7 @@ public class shootPollen {
     private static final double STABLE_TIME = 0.10;       // seconds, tune
     private static final double FEED_TIME = 0.15;         // seconds, tune
     private static final double MIN_RECOVERY_TIME = 0.10; // seconds, tune
-    private static final double BLOCKER_POWER = -0.6;
+    private static final double BLOCKER_POWER = -1;
     public shootPollen(RobotHardware robot){
 
         this.robot = robot;
@@ -123,16 +123,17 @@ public class shootPollen {
             if (!gatlingReady && isShooterAtSpeed()) {
                 gatlingReady = true;
             }
-        }
-        if (gatlingReady) {
-            shootState = ShootState.FEEDING;
-            robot.blockerWheelLeft.setPower(
-                    BLOCKER_POWER
-            );
-        } else {
-            shootState = ShootState.SPINUP;
-            robot.blockerWheelLeft.setPower (0);
-            return;
+
+            if (gatlingReady) {
+                shootState = ShootState.FEEDING;
+                robot.blockerWheelLeft.setPower(
+                        BLOCKER_POWER
+                );
+            } else {
+                shootState = ShootState.SPINUP;
+                robot.blockerWheelLeft.setPower(0);
+                return;
+            }
         }
         boolean atSpeed = isShooterAtSpeed();
         switch (shootState) {

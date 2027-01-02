@@ -35,7 +35,7 @@ public class BiobuzzAutoMain extends LinearOpMode {
     private armFlipper armFlipper;
     private offState offState;
 
-    public double defaultShootVelocity = -900;
+    public double defaultShootVelocity = -750;
     public double currentShootVelocity = defaultShootVelocity;
     public  double backspinRatio = 0.4;
     public double defaultShootAdjuster=-1;
