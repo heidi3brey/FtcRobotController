@@ -44,6 +44,7 @@ public class BiobuzzAutoMain extends LinearOpMode {
             new Pose(60, 8, Math.toRadians(90));
     private final Pose point1 = poseFactory.of(60,120 , 90);
     private final Pose point2 = poseFactory.of(16, 120, 90);
+    private final Pose point3 = poseFactory.of(16.1,120.1, 0);
     private final Pose greenStart = poseFactory.of(8.49, 133.44, 0);
     private final Pose greenEnd = poseFactory.of(8.5, 123.5, 0);
     private  final  Pose offwallstart = poseFactory.of(0,0,90);
@@ -232,7 +233,8 @@ public class BiobuzzAutoMain extends LinearOpMode {
         // Same pickup/backspin command used in TeleOp.
         // With -700 and 0.40, target is +280 ticks/sec.
         robot.pickup.setVelocity(-(currentShootVelocity * backspinRatio));
-        shootPollen.startShooting(currentShootVelocity);
+      //  shootPollen.startShooting(currentShootVelocity);
+        shootPollen.startGatlingMode(currentShootVelocity);
 
         ElapsedTime shootTimer = new ElapsedTime();
         while (opModeIsActive() && shootTimer.seconds() < 10.000001) {
@@ -269,6 +271,12 @@ public class BiobuzzAutoMain extends LinearOpMode {
             telemetryDebug();
             idle();
         }
+        follower.follow(path3());
+        while (opModeIsActive() && follower.isBusy()) {
+            follower.update();
+            telemetryDebug();
+            idle();
+        }
 
         // Save the actual ending pose when Yellow finishes.
         AutoState.lastPose = follower.pose();
@@ -279,6 +287,9 @@ public class BiobuzzAutoMain extends LinearOpMode {
     }
     public Path path2() {
         return line(point1, point2).constant(point2);
+    }
+    public Path path3() {
+        return line(point1, point2).constant(point3);
     }
     public Path greenPath() {
         return line(greenStart, greenEnd).constant(greenEnd);

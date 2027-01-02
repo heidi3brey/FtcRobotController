@@ -17,6 +17,8 @@ public class shootPollen {
     private ShootState shootState = ShootState.IDLE;
     private final ElapsedTime stateTimer = new ElapsedTime();
     private final ElapsedTime stableTimer = new ElapsedTime();
+    private  boolean gatlingMode = false;
+    private boolean gatlingReady = false;
     private double targetVelocity = -950;
     private static final double VELOCITY_TOLERANCE = 30; // ticks/sec, tune
     private static final double STABLE_TIME = 0.10;       // seconds, tune
@@ -101,14 +103,37 @@ public class shootPollen {
         stateTimer.reset();
         stableTimer.reset();
     }
+    public void startGatlingMode(double velocity) {
+        startShooting(velocity);
+        gatlingMode = true;
+        gatlingReady = false;
+    }
 
     public void stopShooting(boolean stopMotor) {
         shootState = ShootState.IDLE;
+        gatlingMode = false;
+        gatlingReady = false;
         robot.blockerWheelLeft.setPower(0);
 
         if (stopMotor) robot.bangBang.setVelocity(0);
     }
+
     public void update() {
+        if (gatlingMode) {
+            if (!gatlingReady && isShooterAtSpeed()) {
+                gatlingReady = true;
+            }
+        }
+        if (gatlingReady) {
+            shootState = ShootState.FEEDING;
+            robot.blockerWheelLeft.setPower(
+                    BLOCKER_POWER
+            );
+        } else {
+            shootState = ShootState.SPINUP;
+            robot.blockerWheelLeft.setPower (0);
+            return;
+        }
         boolean atSpeed = isShooterAtSpeed();
         switch (shootState) {
             case IDLE:

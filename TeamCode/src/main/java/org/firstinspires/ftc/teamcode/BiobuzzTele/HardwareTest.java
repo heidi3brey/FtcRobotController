@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.RobotHardware;
  * Tap A/B: move positional servo by 0.02; X: stop powered devices.
  * No device runs just because it is selected.
  */
-@Disabled
+
 @TeleOp(name = "HardwareTest", group = "Diagnostics")
 public class HardwareTest extends OpMode {
     private static final double FALLBACK_POWER = 0.20;

@@ -25,7 +25,7 @@ public class caseIntake {
         robot.spinner.setPower(1);
         robot.intakeRight.setPower(1);
         robot.intakeLeft.setPower(-1);
-        //robot.blockerWheelLeft.setPower(0.2);
+        //robot.blockerWheelLeft.setPower(0);
         //robot.blockerWheelRight.setPower(-0.2);//TODO program as continous
         //robot.pusheruper.setPosition(1);
         //robot.swatter.setVelocity(0);
